@@ -1,0 +1,14 @@
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\obj\Release\WorldApartClearScreen.csproj.AssemblyReference.cache
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\obj\Release\WorldApartClearScreen.GeneratedMSBuildEditorConfig.editorconfig
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\obj\Release\WorldApartClearScreen.AssemblyInfoInputs.cache
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\obj\Release\WorldApartClearScreen.AssemblyInfo.cs
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\obj\Release\WorldApartClearScreen.csproj.CoreCompileInputs.cache
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\bin\Release\WorldApartClearScreen.deps.json
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\bin\Release\WorldApartClearScreen.dll
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\probe_bin\WorldApartClearScreenProbe.deps.json
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\probe_bin\WorldApartClearScreenProbe.dll
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\probe2_bin\WorldApartClearScreenProbe2.deps.json
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\probe2_bin\WorldApartClearScreenProbe2.dll
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\obj\Release\WorldApartClearScreen.dll
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\obj\Release\refint\WorldApartClearScreen.dll
+D:\Documents\deepseek-harness\default-workspace\WorldApartClearScreen\src\obj\Release\ref\WorldApartClearScreen.dll

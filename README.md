@@ -1,3 +1,4 @@
+![cover-image](./cover.jpg)
 # World Apart 清屏模式（WorldApartClearScreen）
 
 给《不问凡尘 / World Apart》加一个“只留下当前动画/视频”的清屏功能。

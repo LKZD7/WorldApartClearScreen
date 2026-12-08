@@ -61,6 +61,7 @@ namespace WorldApartClearScreen
         internal static ConfigEntry<bool> CfgProbeInMenu;
         internal static ConfigEntry<bool> CfgProbeContinueGame;
         internal static ConfigEntry<bool> CfgProbeOpenRecollection;
+        internal static ConfigEntry<bool> CfgProbeIgnoreForeground;
         internal static ConfigEntry<float> CfgProbeForceToggleSeconds;
         internal static ConfigEntry<float> CfgProbeDelaySeconds;
 
@@ -205,6 +206,9 @@ namespace WorldApartClearScreen
 
             CfgProbeOpenRecollection = Config.Bind("Advanced", "ProbeOpenRecollection", false,
                 "诊断用：打开 CG 回廊并尝试播放收藏视频，然后执行选择性隐藏测试。正常游玩请保持 false。");
+
+            CfgProbeIgnoreForeground = Config.Bind("Advanced", "ProbeIgnoreForeground", false,
+                "诊断用：忽略“游戏窗口必须在前台”的限制，用于后台自动化验证 5 秒自动清屏。正常游玩请保持 false。");
 
             CfgProbeForceToggleSeconds = Config.Bind("Advanced", "ProbeForceToggleSeconds", 0f,
                 "诊断用：进入游戏世界 N 秒后自动触发一次清屏，再过 6 秒恢复。0 表示关闭。");

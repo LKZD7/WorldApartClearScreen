@@ -1,3 +1,4 @@
+![cover-image](./cover.jpg)
 # World Apart 清屏模式（WorldApartClearScreen）
 
 给《不问凡尘 / World Apart》加一个“只留下当前动画/视频”的清屏功能。
@@ -44,6 +45,38 @@
 - LocalModManager（用于在管理器里显示开关；没有它插件无法加载）
 
 重启游戏生效。卸载：删除上述文件夹即可，不会改游戏文件。
+
+---
+
+## 用 bat 安装 / 卸载
+
+发布包根目录带两个脚本，和 `WorldApartClearScreen.dll` 放在一起即可：
+
+**安装**
+
+```bat
+install.bat "D:\Program Files (x86)\Steam\steamapps\common\A1"
+install.bat "D:\...\A1" /y
+```
+
+- 不带参数双击时，会自动尝试默认 Steam 路径；找不到会让你拖入游戏文件夹。
+- `/y` 表示静默，不再等待按键。
+- 覆盖安装前会把旧 DLL 和配置备份到 `BepInEx\plugins\WorldApartClearScreen_backup\<yyyyMMdd_HHmmss>\`。
+- 如果游戏装在 Program Files 且提示无写入权限，右键脚本“以管理员身份运行”。
+- 安装前请先完全退出游戏。
+
+**卸载**
+
+```bat
+uninstall.bat "D:\...\A1"
+uninstall.bat "D:\...\A1" /y
+uninstall.bat "D:\...\A1" /y /delconfig
+```
+
+- 只删除 `BepInEx\plugins\WorldApartClearScreen`，不会动 BepInEx 核心和其他 mod。
+- 默认保留配置文件，并在删除前备份为 `com.worldapart.clearscreen.cfg.bak_<yyyyMMdd_HHmmss>`。
+- `/delconfig` 表示同时删除配置文件。
+- `/y` 表示跳过确认。
 
 ---
 

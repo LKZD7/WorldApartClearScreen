@@ -414,6 +414,67 @@ namespace WorldApartClearScreen
             }
         }
 
+        private void RunRecollectionProbe()
+        {
+            var ui = Plugin.Ui;
+            if (ui == null) return;
+
+            float now = Time.realtimeSinceStartup;
+            if (now < _recollectionAt) return;
+
+            try
+            {
+                if (_recollectionStage == 0)
+                {
+                    if (!Plugin.AnyMenuOpen)
+                    {
+                        _recollectionAt = now + 2f;
+                        return;
+                    }
+
+                    ui.ShowPanelById(PanelId.FemaleLeadRecollectionPanel, null, true, null, null);
+                    Plugin.Info("[Probe] 已请求打开 CG 回廊。");
+                    _recollectionStage = 1;
+                    _recollectionAt = now + 5f;
+                }
+                else if (_recollectionStage == 1)
+                {
+                    var panel = ui.GetUI<FemaleLeadRecollectionPanel>(
+                        PanelId.FemaleLeadRecollectionPanel, false);
+
+                    if (panel == null)
+                    {
+                        Plugin.Info("[Probe] CG 回廊尚未实例化，稍后重试。");
+                        _recollectionAt = now + 2f;
+                        return;
+                    }
+
+                    Plugin.Info($"[Probe] CG 回廊 showing={panel.IsShowing}，尝试播放收藏视频。");
+                    panel.StartPlayingVideos(false);
+                    _recollectionStage = 2;
+                    _recollectionAt = now + 5f;
+                }
+                else if (_recollectionStage == 2)
+                {
+                    bool ok = _controller.HideSelectiveForTest();
+                    Plugin.Info("[Probe] CG 回廊选择性隐藏: " + ok);
+                    _recollectionStage = 3;
+                    _recollectionAt = now + 4f;
+                }
+                else if (_recollectionStage == 3)
+                {
+                    _controller.RestoreSelectiveForTest();
+                    Plugin.Info("[Probe] CG 回廊恢复完成。");
+                    _recollectionStage = 4;
+                }
+            }
+            catch (Exception ex)
+            {
+                Plugin.Warn("[Probe] CG 回廊探针失败: " + ex);
+                _recollectionStage = 4;
+            }
+        }
+
         private bool TryContinueGame()
         {
             try
@@ -447,7 +508,7 @@ namespace WorldApartClearScreen
         private bool ShouldBlockAutoHide()
         {
             if (_probeStage >= 0) return true;
-            if (!NativeInput.IsGameForeground()) return true;
+            if (!Plugin.CfgProbeIgnoreForeground.Value && !NativeInput.IsGameForeground()) return true;
             if (Plugin.IsChangingSpace) return true;
 
             // 正在播放视频/动画时，优先允许自动清屏（保留动画，隐藏其余 UI）。

@@ -60,6 +60,23 @@ echo.
 echo [INFO] Plugin folder was not found:
 echo        %PLUGIN_DIR%
 echo.
+if "%DELETE_CONFIG%"=="1" goto :delete_config_only
+echo [INFO] Nothing to remove.
+echo.
+if "%ASSUME_YES%"=="1" exit /b 0
+pause
+exit /b 0
+
+:delete_config_only
+if not exist "%CFG_DEST%" goto :no_plugin_done
+for /f "delims=" %%I in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set "STAMP=%%I"
+if not defined STAMP set "STAMP=backup"
+copy /y "%CFG_DEST%" "%CFG_DEST%.bak_%STAMP%" >nul 2>&1
+del /f /q "%CFG_DEST%" >nul 2>&1
+echo [OK] Plugin was already gone. Config file deleted.
+echo      Backup: %CFG_DEST%.bak_%STAMP%
+:no_plugin_done
+echo.
 if "%ASSUME_YES%"=="1" exit /b 0
 pause
 exit /b 0

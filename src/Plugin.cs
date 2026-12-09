@@ -48,6 +48,7 @@ namespace WorldApartClearScreen
         internal static HostComponent Host;
 
         internal static ConfigEntry<bool> CfgEnabled;
+        internal static ConfigEntry<bool> CfgAutoHideEnabled;
         internal static ConfigEntry<float> CfgIdleSeconds;
         internal static ConfigEntry<bool> CfgAutoHideInDialogue;
         internal static ConfigEntry<bool> CfgAutoHideDuringVideo;
@@ -63,7 +64,15 @@ namespace WorldApartClearScreen
         internal static ConfigEntry<bool> CfgProbeOpenRecollection;
         internal static ConfigEntry<bool> CfgProbeIgnoreForeground;
         internal static ConfigEntry<float> CfgProbeForceToggleSeconds;
+        internal static ConfigEntry<bool> CfgProbeOpenDurationSettings;
         internal static ConfigEntry<float> CfgProbeDelaySeconds;
+
+        internal static bool DurationSettingsVisible;
+        internal static string DurationSettingsText = "5";
+
+        internal static bool CanEditDuration =>
+            CfgEnabled != null && CfgEnabled.Value
+            && CfgAutoHideEnabled != null && CfgAutoHideEnabled.Value;
 
         private Harmony _harmony;
         private bool _featureEnabled;
@@ -165,8 +174,11 @@ namespace WorldApartClearScreen
 
             CfgIdleSeconds = Config.Bind("General", "IdleSeconds", 5f,
                 new ConfigDescription(
-                    "键鼠无输入多少秒后自动清屏。",
+                    "键鼠无输入多少秒后自动清屏。也可以在 Mod 管理器的“自动隐藏时长”行点击循环切换。",
                     new AcceptableValueRange<float>(1f, 60f)));
+
+            CfgAutoHideEnabled = Config.Bind("General", "AutoHideEnabled", true,
+                "键鼠空闲时是否自动清屏。也可以在 Mod 管理器的“自动隐藏 UI”开关切换。");
 
             CfgAutoHideInDialogue = Config.Bind("General", "AutoHideInDialogue", false,
                 "对话/剧情播放时是否也允许自动清屏。默认 false（推荐），此时只有纯画面状态才会自动清屏；手动按钮与 Ctrl+H 始终可用。");
@@ -210,6 +222,9 @@ namespace WorldApartClearScreen
             CfgProbeIgnoreForeground = Config.Bind("Advanced", "ProbeIgnoreForeground", false,
                 "诊断用：忽略“游戏窗口必须在前台”的限制，用于后台自动化验证 5 秒自动清屏。正常游玩请保持 false。");
 
+            CfgProbeOpenDurationSettings = Config.Bind("Advanced", "ProbeOpenDurationSettings", false,
+                "诊断用：启动后自动打开“自动隐藏时长”设置小窗。正常游玩请保持 false。");
+
             CfgProbeForceToggleSeconds = Config.Bind("Advanced", "ProbeForceToggleSeconds", 0f,
                 "诊断用：进入游戏世界 N 秒后自动触发一次清屏，再过 6 秒恢复。0 表示关闭。");
 
@@ -226,6 +241,7 @@ namespace WorldApartClearScreen
 
             if (!_featureEnabled)
             {
+                CloseDurationSettings();
                 _state = FeaturePluginState.Stopped;
                 _status = "已关闭";
             }
@@ -363,6 +379,23 @@ namespace WorldApartClearScreen
                        || name.StartsWith("MarqueeMessagePanel", StringComparison.Ordinal);
             }
             catch { return false; }
+        }
+
+        internal static void OpenDurationSettings()
+        {
+            if (CfgEnabled != null && !CfgEnabled.Value) return;
+
+            int current = CfgIdleSeconds != null
+                ? Mathf.Clamp(Mathf.RoundToInt(CfgIdleSeconds.Value), 1, 60)
+                : 5;
+            DurationSettingsText = current.ToString();
+            DurationSettingsVisible = true;
+            Info("[Settings] 打开自动隐藏时长设置窗口。");
+        }
+
+        internal static void CloseDurationSettings()
+        {
+            DurationSettingsVisible = false;
         }
 
         internal static void Info(string message)

@@ -47,6 +47,9 @@ namespace WorldApartClearScreen
         {
             try
             {
+                // 设置窗口是模态的：打开期间吞掉所有游戏输入，避免打字/点击穿透。
+                if (Plugin.DurationSettingsVisible) return true;
+
                 var host = Plugin.Host;
                 if (host == null || !Plugin.IsActive) return false;
                 if (!host.PointerOverButtonOrDragging) return false;

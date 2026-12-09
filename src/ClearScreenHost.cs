@@ -59,6 +59,12 @@ namespace WorldApartClearScreen
         private bool _hasVideo;
         private int _recollectionStage;
         private float _recollectionAt;
+        private bool _durationWindowInit;
+        private bool _durationWasVisible;
+        private bool _durationFocus;
+        private Rect _durationWindowRect;
+        private bool _probeSettingsOpened;
+        private bool _durationDrawnLogged;
 
 #if PROBE2
         public ClearScreenProbe2Host(IntPtr ptr) : base(ptr) { }
@@ -86,6 +92,7 @@ namespace WorldApartClearScreen
 
         private void Update()
         {
+            if (!Plugin.DurationSettingsVisible) _durationWasVisible = false;
             if (_shutdown) return;
 
             if (!_featureEnabled || Plugin.Ui == null)
@@ -93,6 +100,20 @@ namespace WorldApartClearScreen
                 InputShield.Hide();
                 return;
             }
+
+            if (Plugin.CfgProbeOpenDurationSettings.Value && !_probeSettingsOpened)
+            {
+                _probeSettingsOpened = true;
+                Plugin.OpenDurationSettings();
+            }
+
+            if (Plugin.DurationSettingsVisible)
+            {
+                InputShield.Sync(new Rect(0f, 0f, Screen.width, Screen.height), true);
+                return;
+            }
+
+            _durationWasVisible = false;
 
             _scale = Mathf.Clamp(Screen.height / 1080f, 0.8f, 2f)
                      * Mathf.Clamp(Plugin.CfgButtonScale.Value, 0.6f, 1.8f);
@@ -177,27 +198,36 @@ namespace WorldApartClearScreen
             bool hasInput = InputWatcher.AnyInputThisFrame();
             bool blocked = ShouldBlockAutoHide();
 
-            if (hasInput)
+            if (!Plugin.CfgAutoHideEnabled.Value)
             {
+                // 自动隐藏被关闭：停止计时，并把已自动隐藏的 UI 恢复。
                 _idle = 0f;
                 if (_controller.AutoHidden) _controller.ClearAuto();
             }
-
-            if (_controller.AutoHidden && blocked) _controller.ClearAuto();
-
-            float idleLimit = Mathf.Max(1f, Plugin.CfgIdleSeconds.Value);
-            if (!_controller.Hidden && !blocked)
-            {
-                _idle += Time.unscaledDeltaTime;
-                if (_idle >= idleLimit)
-                {
-                    _controller.SetAuto();
-                    _idle = 0f;
-                }
-            }
             else
             {
-                _idle = 0f;
+                if (hasInput)
+                {
+                    _idle = 0f;
+                    if (_controller.AutoHidden) _controller.ClearAuto();
+                }
+
+                if (_controller.AutoHidden && blocked) _controller.ClearAuto();
+
+                float idleLimit = Mathf.Max(1f, Plugin.CfgIdleSeconds.Value);
+                if (!_controller.Hidden && !blocked)
+                {
+                    _idle += Time.unscaledDeltaTime;
+                    if (_idle >= idleLimit)
+                    {
+                        _controller.SetAuto();
+                        _idle = 0f;
+                    }
+                }
+                else
+                {
+                    _idle = 0f;
+                }
             }
 
             _controller.Reconcile();
@@ -613,6 +643,7 @@ namespace WorldApartClearScreen
         {
             get
             {
+                if (Plugin.DurationSettingsVisible) return false;
                 if (!_featureEnabled || _shutdown || Plugin.Ui == null) return false;
                 if (!Plugin.IsInGame) return false;
                 if (_dragging) return true;
@@ -630,6 +661,12 @@ namespace WorldApartClearScreen
         private void OnGUI()
         {
             if (_shutdown || !_featureEnabled || Plugin.Ui == null) return;
+
+            if (Plugin.DurationSettingsVisible)
+            {
+                DrawDurationSettings();
+                return;
+            }
 
             bool inGame = Plugin.IsInGame;
             bool drawInMenu = !inGame
@@ -763,6 +800,143 @@ namespace WorldApartClearScreen
             GUI.color = new Color(1f, 1f, 1f, 0.95f);
             GUI.DrawTexture(new Rect(m.x - 6f, m.y - 6f, 12f, 12f), texture, ScaleMode.ScaleToFit, true);
             GUI.color = old;
+        }
+
+        private void DrawDurationSettings()
+        {
+            if (!_durationWasVisible)
+            {
+                _durationWasVisible = true;
+                _durationFocus = true;
+                _durationWindowInit = false;
+            }
+
+            if (!_durationDrawnLogged)
+            {
+                _durationDrawnLogged = true;
+                Plugin.Info($"[UI] duration settings drawn: screen={Screen.width}x{Screen.height}");
+            }
+
+            float scale = Mathf.Clamp(Screen.height / 1080f, 0.8f, 2f);
+            if (!_durationWindowInit || _durationWindowRect.width < 10f)
+            {
+                float lw = Screen.width / scale;
+                float lh = Screen.height / scale;
+                _durationWindowRect = new Rect((lw - 460f) * 0.5f, (lh - 230f) * 0.5f, 460f, 230f);
+                _durationWindowInit = true;
+            }
+
+            Color old = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = old;
+
+            Matrix4x4 oldMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            GUI.Box(_durationWindowRect, "");
+            GUI.BeginGroup(_durationWindowRect);
+            DrawDurationWindow(0);
+            GUI.EndGroup();
+
+            GUI.matrix = oldMatrix;
+        }
+
+        private void DrawDurationWindow(int id)
+        {
+            bool canEdit = Plugin.CanEditDuration;
+            float w = _durationWindowRect.width;
+
+            GUI.Label(new Rect(16f, 6f, w - 32f, 22f), "Clear Screen - Auto-hide duration");
+            GUI.Label(new Rect(16f, 30f, w - 32f, 22f), "Seconds before auto-hide (1-60):");
+
+            bool oldEnabled = GUI.enabled;
+            GUI.enabled = canEdit;
+            GUI.SetNextControlName("wa_duration_input");
+            string typed = GUI.TextField(new Rect(16f, 54f, 110f, 30f), Plugin.DurationSettingsText ?? "", 2);
+            Plugin.DurationSettingsText = DigitsOnly(typed, 2);
+            GUI.enabled = oldEnabled;
+
+            if (canEdit)
+            {
+                GUI.Label(new Rect(134f, 58f, 80f, 22f), "seconds");
+                GUI.Label(new Rect(16f, 92f, w - 32f, 22f),
+                    "Current: " + (Plugin.CfgIdleSeconds != null ? Plugin.CfgIdleSeconds.Value.ToString("0") : "5") + " s");
+            }
+            else
+            {
+                GUI.Label(new Rect(16f, 90f, w - 32f, 40f),
+                    "Auto-hide UI is OFF. Turn it on to edit the duration.");
+                GUI.Label(new Rect(16f, 132f, w - 32f, 22f),
+                    "Current: " + (Plugin.CfgIdleSeconds != null ? Plugin.CfgIdleSeconds.Value.ToString("0") : "5") + " s");
+            }
+
+            GUI.enabled = canEdit;
+            bool apply = GUI.Button(new Rect(w - 216f, _durationWindowRect.height - 46f, 100f, 32f), "Apply");
+            GUI.enabled = oldEnabled;
+            bool close = GUI.Button(new Rect(w - 108f, _durationWindowRect.height - 46f, 92f, 32f), "Close");
+
+            if (_durationFocus)
+            {
+                _durationFocus = false;
+                GUI.FocusControl("wa_duration_input");
+            }
+
+            if (apply) ApplyDurationSetting();
+            if (close) CloseDurationWindow();
+
+            Event e = Event.current;
+            if (e != null && e.type == EventType.KeyDown)
+            {
+                if (e.keyCode == KeyCode.Escape)
+                {
+                    CloseDurationWindow();
+                    e.Use();
+                }
+                else if (e.keyCode == KeyCode.Return)
+                {
+                    ApplyDurationSetting();
+                    e.Use();
+                }
+            }
+        }
+
+        private static string DigitsOnly(string text, int maxLength)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+
+            var sb = new StringBuilder(maxLength);
+            for (int i = 0; i < text.Length && sb.Length < maxLength; i++)
+            {
+                char c = text[i];
+                if (c >= '0' && c <= '9') sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        private void ApplyDurationSetting()
+        {
+            if (!Plugin.CanEditDuration) return;
+
+            int seconds;
+            if (!int.TryParse(Plugin.DurationSettingsText, out seconds)) return;
+
+            seconds = Mathf.Clamp(seconds, 1, 60);
+            if (Plugin.CfgIdleSeconds != null)
+            {
+                Plugin.CfgIdleSeconds.Value = seconds;
+                try { Plugin.Instance?.Config.Save(); } catch { }
+            }
+            Plugin.Info($"[Settings] 自动隐藏时长 = {seconds} 秒");
+            CloseDurationWindow();
+        }
+
+        private void CloseDurationWindow()
+        {
+            Plugin.CloseDurationSettings();
+            _durationWasVisible = false;
+            _durationWindowInit = false;
+            InputShield.Hide();
         }
 
         public void Shutdown()

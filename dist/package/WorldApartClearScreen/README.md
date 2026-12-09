@@ -86,7 +86,8 @@ uninstall.bat "D:\...\A1" /y /delconfig
 | 键 | 默认 | 说明 |
 |---|---|---|
 | `General.Enabled` | `true` | 总开关；关闭后按钮消失并恢复 UI |
-| `General.IdleSeconds` | `5` | 空闲多少秒自动清屏（1–60） |
+| `General.AutoHideEnabled` | `true` | 键鼠空闲自动清屏开关（Mod 管理器里的“自动隐藏 UI”） |
+| `General.IdleSeconds` | `5` | 空闲多少秒自动清屏（1–60，在 Mod 管理器的小窗里输入） |
 | `General.AutoHideInDialogue` | `false` | 对话/剧情时是否允许自动清屏（无视频时） |
 | `General.AutoHideDuringVideo` | `true` | 正在播放视频/动画时允许自动清屏并保留视频 |
 | `General.EnableHotkey` | `true` | 是否启用备用快捷键 |
@@ -100,6 +101,24 @@ uninstall.bat "D:\...\A1" /y /delconfig
 | `Advanced.ProbeForceToggleSeconds` | `0` | 诊断用：进游戏 N 秒后自动触发一次清屏 |
 
 修改配置后重启游戏生效（`Enabled` 由 LocalModManager 切换时可即时生效）。
+
+---
+
+## 在 Mod 管理器里设置
+
+打开 LocalModManager 的功能页，会看到三行：
+
+| 行 | 作用 |
+|---|---|
+| **World Apart 清屏模式** | 整个插件总开关；关闭后按钮隐藏、自动清屏停用并恢复 UI，其余两行显示为关闭 |
+| **World Apart 自动隐藏 UI** | 键鼠空闲自动清屏的开关，切换即时生效；主开关关闭时显示关闭、点击无效 |
+| **World Apart 自动隐藏时长** | 点击打开设置小窗，输入 **1–60 秒**；自动隐藏关闭或主开关关闭时输入框锁定，无法输入 |
+
+说明：
+
+- 主开关重新打开后，自动隐藏会恢复为关闭前的状态。
+- 时长行的开关只作为“打开设置”的入口，真正的数值在弹出的小窗里输入，按 Apply 保存、Close 取消。
+- 为了实现“原生开关行”而不改 LocalModManager 的 UI 内部，自动隐藏开关和时长各注册成了一个轻量 feature，所以功能列表里会看到三个清屏相关条目，这是有意设计。
 
 ---
 
